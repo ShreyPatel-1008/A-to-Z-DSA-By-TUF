@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNC DSA Cracker – 230 Must-Do Problems</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #6366f1;
+    --easy: #22c55e; --med: #f59e0b; --hard: #ef4444;
+    --tag-bg: #334155; --hover: #2d3f55;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  h1 { font-size: 1.5rem; font-weight: 800; background: linear-gradient(90deg, #6366f1, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge { background: var(--accent); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+  .stats { display: flex; gap: 18px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.4rem; font-weight: 800; }
+  .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .controls { padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search-box { flex: 1; min-width: 200px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--text); font-size: 0.9rem; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .filter-btn { padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 0.82rem; cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover, .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .filter-btn.easy-btn.active { background: var(--easy); border-color: var(--easy); color: #000; }
+  .filter-btn.med-btn.active { background: var(--med); border-color: var(--med); color: #000; }
+  .filter-btn.hard-btn.active { background: var(--hard); border-color: var(--hard); }
+
+  .main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; cursor: pointer; user-select: none; }
+  .section-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .section-count { font-size: 0.78rem; color: var(--muted); background: var(--tag-bg); padding: 2px 8px; border-radius: 12px; }
+  .section-icon { font-size: 1.2rem; }
+  .toggle-arrow { margin-left: auto; color: var(--muted); transition: transform 0.2s; }
+  .section.collapsed .toggle-arrow { transform: rotate(-90deg); }
+  .section.collapsed .problems-grid { display: none; }
+
+  .pattern-bar { height: 3px; border-radius: 2px; margin-bottom: 12px; }
+
+  .problems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+  .problem-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, transform 0.1s; position: relative; overflow: hidden; }
+  .problem-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+  .problem-card.easy::before { background: var(--easy); }
+  .problem-card.medium::before { background: var(--med); }
+  .problem-card.hard::before { background: var(--hard); }
+  .problem-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .problem-card.done { opacity: 0.55; }
+  .problem-card.done .prob-name { text-decoration: line-through; }
+
+  .prob-top { display: flex; align-items: flex-start; gap: 10px; }
+  .prob-num { font-size: 0.7rem; color: var(--muted); min-width: 28px; font-weight: 600; }
+  .prob-name { font-size: 0.9rem; font-weight: 600; line-height: 1.3; flex: 1; }
+  .check-btn { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; transition: all 0.15s; }
+  .check-btn.checked { background: var(--easy); border-color: var(--easy); color: #000; }
+
+  .prob-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .diff-tag { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .diff-tag.easy { background: rgba(34,197,94,0.15); color: var(--easy); }
+  .diff-tag.medium { background: rgba(245,158,11,0.15); color: var(--med); }
+  .diff-tag.hard { background: rgba(239,68,68,0.15); color: var(--hard); }
+  .pattern-tag { font-size: 0.66rem; background: var(--tag-bg); color: var(--muted); padding: 2px 7px; border-radius: 8px; }
+  .freq-tag { font-size: 0.66rem; padding: 2px 7px; border-radius: 8px; font-weight: 700; }
+  .freq-tag.high { background: rgba(99,102,241,0.2); color: #a78bfa; }
+  .freq-tag.must { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+  .progress-bar-wrap { margin-bottom: 6px; }
+  .progress-bar-bg { background: var(--border); border-radius: 4px; height: 5px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #a78bfa); border-radius: 4px; transition: width 0.3s; }
+  .progress-label { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+  .section-progress { font-size: 0.72rem; color: var(--muted); margin-left: 8px; }
+
+  .hidden { display: none !important; }
+
+  .topic-filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .topic-chip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px; font-size: 0.75rem; cursor: pointer; transition: all 0.15s; color: var(--muted); }
+  .topic-chip:hover { border-color: var(--accent); color: var(--text); }
+  .topic-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .overall-bar { padding: 10px 24px; background: var(--card); border-bottom: 1px solid var(--border); }
+
+  @media (max-width: 600px) {
+    .problems-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.1rem; }
+    .controls { padding: 10px 14px; }
+    .main { padding: 14px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div style="font-size:2rem">🚀</div>
+    <div>
+      <h1>MNC DSA Cracker Sheet</h1>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:3px">Curated from Striver's A2Z · 230 Most-Asked Interview Problems</div>
+    </div>
+    <span class="badge">MNC READY</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="totalCount">230</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-num" id="doneCount" style="color:var(--easy)">0</div><div class="stat-label">Done</div></div>
+    <div class="stat"><div class="stat-num" id="leftCount" style="color:var(--med)">230</div><div class="stat-label">Left</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--easy)" id="easyCount">0</div><div class="stat-label">Easy</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--med)" id="medCount">0</div><div class="stat-label">Medium</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--hard)" id="hardCount">0</div><div class="stat-label">Hard</div></div>
+  </div>
+</header>
+
+<div class="overall-bar">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="overallFill" style="width:0%"></div></div>
+  <div class="progress-label" id="overallLabel">0 / 230 completed (0%)</div>
+</div>
+
+<div class="controls">
+  <input class="search-box" id="searchBox" placeholder="🔍  Search problems..." oninput="filterProblems()">
+  <button class="filter-btn active" onclick="setDiff('all',this)">All</button>
+  <button class="filter-btn easy-btn" onclick="setDiff('easy',this)">Easy</button>
+  <button class="filter-btn med-btn" onclick="setDiff('medium',this)">Medium</button>
+  <button class="filter-btn hard-btn" onclick="setDiff('hard',this)">Hard</button>
+  <button class="filter-btn" onclick="setDiff('must',this)">🔥 Must-Do</button>
+</div>
+
+<div class="topic-filters" id="topicFilters"></div>
+
+<div class="main" id="mainContent"></div>
+
+<script>
+const DATA = [
+  {
+    id: "arrays", title: "Arrays", icon: "📊", color: "#6366f1",
+    problems: [
+      { n: "Largest Element in Array", d: "easy", p: "Traversal", f: "high" },
+      { n: "Second Largest Element", d: "easy", p: "Traversal", f: "high" },
+      { n: "Check Sorted Array", d: "easy", p: "Traversal", f: "high" },
+      { n: "Remove Duplicates from Sorted Array", d: "easy", p: "Two Pointer", f: "must" },
+      { n: "Left Rotate Array by One", d: "easy", p: "Manipulation", f: "high" },
+      { n: "Move Zeros to End", d: "easy", p: "Two Pointer", f: "must" },
+      { n: "Linear Search", d: "easy", p: "Traversal", f: "high" },
+      { n: "Union of Two Sorted Arrays", d: "easy", p: "Two Pointer", f: "high" },
+      { n: "Missing Number in Array", d: "easy", p: "Math/XOR", f: "must" },
+      { n: "Maximum Consecutive Ones", d: "easy", p: "Traversal", f: "high" },
+      { n: "Single Number (XOR)", d: "easy", p: "Bit Manipulation", f: "must" },
+      { n: "Longest Subarray with Given Sum (Positives)", d: "easy", p: "Sliding Window", f: "high" },
+      { n: "Two Sum", d: "easy", p: "HashMap", f: "must" },
+      { n: "Sort Array of 0s, 1s, 2s (Dutch National Flag)", d: "medium", p: "Three Pointer", f: "must" },
+      { n: "Majority Element (>n/2 times)", d: "medium", p: "Moore Voting", f: "must" },
+      { n: "Kadane's Algorithm – Maximum Subarray Sum", d: "medium", p: "DP/Greedy", f: "must" },
+      { n: "Stock Buy and Sell (Best Time)", d: "easy", p: "Greedy", f: "must" },
+      { n: "Rearrange Array Elements by Sign", d: "medium", p: "Two Pointer", f: "high" },
+      { n: "Next Permutation", d: "medium", p: "Manipulation", f: "must" },
+      { n: "Leaders in an Array", d: "easy", p: "Traversal", f: "high" },
+      { n: "Longest Consecutive Sequence", d: "medium", p: "HashMap/Set", f: "must" },
+      { n: "Set Matrix Zeroes", d: "medium", p: "Matrix", f: "must" },
+      { n: "Rotate Matrix 90°", d: "medium", p: "Matrix", f: "must" },
+      { n: "Spiral Traversal of Matrix", d: "medium", p: "Matrix", f: "must" },
+      { n: "Count Subarrays with XOR = K", d: "medium", p: "Prefix XOR", f: "high" },
+      { n: "Merge Overlapping Intervals", d: "medium", p: "Sorting", f: "must" },
+      { n: "Merge Two Sorted Arrays Without Extra Space", d: "hard", p: "Two Pointer", f: "high" },
+      { n: "Count Inversions (Merge Sort)", d: "hard", p: "Divide & Conquer", f: "must" },
+      { n: "4-Sum Problem", d: "hard", p: "Sorting + Two Pointer", f: "high" },
+      { n: "Largest Rectangle in Histogram", d: "hard", p: "Stack", f: "must" },
+    ]
+  },
+  {
+    id: "bsearch", title: "Binary Search", icon: "🔍", color: "#38bdf8",
+    problems: [
+      { n: "Binary Search in Sorted Array", d: "easy", p: "Binary Search", f: "must" },
+      { n: "Lower Bound / Upper Bound", d: "easy", p: "Binary Search", f: "must" },
+      { n: "Search Insert Position", d: "easy", p: "Binary Search", f: "high" },
+      { n: "Floor and Ceil in Sorted Array", d: "easy", p: "Binary Search", f: "high" },
+      { n: "First and Last Occurrence of Element", d: "medium", p: "Binary Search", f: "must" },
+      { n: "Count Occurrences in Sorted Array", d: "easy", p: "Binary Search", f: "high" },
+      { n: "Search in Rotated Sorted Array", d: "medium", p: "Binary Search", f: "must" },
+      { n: "Find Minimum in Rotated Sorted Array", d: "medium", p: "Binary Search", f: "must" },
+      { n: "Single Element in Sorted Array", d: "medium", p: "Binary Search", f: "high" },
+      { n: "Find Peak Element", d: "medium", p: "Binary Search", f: "must" },
+      { n: "Square Root using Binary Search", d: "easy", p: "Binary Search on Answer", f: "high" },
+      { n: "Nth Root of a Number", d: "medium", p: "Binary Search on Answer", f: "high" },
+      { n: "Koko Eating Bananas", d: "medium", p: "Binary Search on Answer", f: "must" },
+      { n: "Minimum Days to Make M Bouquets", d: "medium", p: "Binary Search on Answer", f: "high" },
+      { n: "Capacity to Ship Packages in D Days", d: "medium", p: "Binary Search on Answer", f: "must" },
+      { n: "Aggressive Cows (Min Distance)", d: "hard", p: "Binary Search on Answer", f: "must" },
+      { n: "Book Allocation Problem", d: "hard", p: "Binary Search on Answer", f: "must" },
+      { n: "Median of Two Sorted Arrays", d: "hard", p: "Binary Search", f: "must" },
+      { n: "K-th Element of Two Sorted Arrays", d: "hard", p: "Binary Search", f: "high" },
+      { n: "Row with Maximum 1s", d: "medium", p: "Binary Search 2D", f: "high" },
+      { n: "Search in a 2D Matrix", d: "medium", p: "Binary Search 2D", f: "must" },
+      { n: "Find Peak Element in 2D Matrix", d: "hard", p: "Binary Search 2D", f: "high" },
+    ]
+  },
+  {
+    id: "strings", title: "Strings", icon: "🔤", color: "#a78bfa",
+    problems: [
+      { n: "Reverse Words in a String", d: "easy", p: "Two Pointer", f: "must" },
+      { n: "Longest Palindromic Substring", d: "medium", p: "Expand Around Center", f: "must" },
+      { n: "Roman to Integer / Integer to Roman", d: "medium", p: "Simulation", f: "high" },
+      { n: "Valid Anagram", d: "easy", p: "HashMap/Freq", f: "must" },
+      { n: "Count & Say", d: "medium", p: "Simulation", f: "high" },
+      { n: "Z-Algorithm / Pattern Matching", d: "medium", p: "String Matching", f: "high" },
+      { n: "KMP Algorithm", d: "hard", p: "String Matching", f: "must" },
+      { n: "Minimum Characters to Add (String Rotation)", d: "hard", p: "KMP", f: "high" },
+      { n: "Rabin-Karp (Substring Search)", d: "hard", p: "Hashing", f: "high" },
+      { n: "Longest Common Prefix", d: "easy", p: "String", f: "high" },
+      { n: "Group Anagrams Together", d: "medium", p: "HashMap", f: "must" },
+    ]
+  },
+  {
+    id: "linkedlist", title: "Linked List", icon: "🔗", color: "#34d399",
+    problems: [
+      { n: "Reverse a Linked List", d: "easy", p: "LL Basics", f: "must" },
+      { n: "Middle of Linked List", d: "easy", p: "Slow-Fast Pointer", f: "must" },
+      { n: "Detect Cycle in Linked List", d: "medium", p: "Floyd's Cycle", f: "must" },
+      { n: "Find Starting Point of Loop", d: "medium", p: "Floyd's Cycle", f: "must" },
+      { n: "Length of Loop in Linked List", d: "easy", p: "Slow-Fast Pointer", f: "high" },
+      { n: "Check Palindrome Linked List", d: "medium", p: "Slow-Fast + Reverse", f: "must" },
+      { n: "Odd-Even Linked List", d: "medium", p: "Rearrangement", f: "high" },
+      { n: "Remove Nth Node from End", d: "medium", p: "Two Pointer", f: "must" },
+      { n: "Delete Middle Node of LL", d: "medium", p: "Slow-Fast Pointer", f: "high" },
+      { n: "Sort Linked List (Merge Sort)", d: "medium", p: "Divide & Conquer", f: "must" },
+      { n: "Sort 0s, 1s, 2s in LL", d: "medium", p: "Rearrangement", f: "high" },
+      { n: "Add Two Numbers (LL)", d: "medium", p: "Simulation", f: "must" },
+      { n: "Intersection of Two Linked Lists", d: "medium", p: "Two Pointer", f: "must" },
+      { n: "Merge Two Sorted Linked Lists", d: "easy", p: "Merge", f: "must" },
+      { n: "Merge K Sorted Lists", d: "hard", p: "Heap/Divide & Conquer", f: "must" },
+      { n: "Reverse Nodes in K-Group", d: "hard", p: "LL Hard", f: "must" },
+      { n: "Copy List with Random Pointer", d: "medium", p: "HashMap", f: "must" },
+      { n: "LRU Cache Implementation", d: "hard", p: "LL + HashMap", f: "must" },
+      { n: "Flatten a Linked List", d: "hard", p: "Merge", f: "high" },
+      { n: "Rotate Linked List by K", d: "medium", p: "Manipulation", f: "high" },
+    ]
+  },
+  {
+    id: "recursion", title: "Recursion & Backtracking", icon: "🔄", color: "#fb923c",
+    problems: [
+      { n: "Subsets / Power Set", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Subsets II (with Duplicates)", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Permutations of String/Array", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Combination Sum I", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Combination Sum II (No Reuse)", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Combination Sum III", d: "medium", p: "Backtracking", f: "high" },
+      { n: "Letter Combinations of Phone Number", d: "medium", p: "Backtracking", f: "must" },
+      { n: "Palindrome Partitioning", d: "medium", p: "Backtracking + DP", f: "must" },
+      { n: "Word Search in Grid", d: "medium", p: "Backtracking + DFS", f: "must" },
+      { n: "N-Queens Problem", d: "hard", p: "Backtracking", f: "must" },
+      { n: "Sudoku Solver", d: "hard", p: "Backtracking", f: "must" },
+      { n: "Rat in a Maze", d: "medium", p: "Backtracking", f: "high" },
+      { n: "M-Coloring Problem", d: "hard", p: "Backtracking", f: "high" },
+    ]
+  },
+  {
+    id: "stack", title: "Stack & Queue", icon: "📚", color: "#f472b6",
+    problems: [
+      { n: "Valid Parentheses", d: "easy", p: "Stack Basics", f: "must" },
+      { n: "Next Greater Element I & II", d: "medium", p: "Monotonic Stack", f: "must" },
+      { n: "Next Smaller Element", d: "medium", p: "Monotonic Stack", f: "must" },
+      { n: "Trapping Rain Water", d: "hard", p: "Stack/Two Pointer", f: "must" },
+      { n: "Sum of Subarray Minimums", d: "hard", p: "Monotonic Stack", f: "high" },
+      { n: "Asteroid Collision", d: "medium", p: "Stack", f: "high" },
+      { n: "Online Stock Span", d: "medium", p: "Monotonic Stack", f: "high" },
+      { n: "Implement Stack Using Queue", d: "easy", p: "Design", f: "must" },
+      { n: "Implement Queue Using Stack", d: "easy", p: "Design", f: "must" },
+      { n: "Min Stack (O(1) getMin)", d: "medium", p: "Design", f: "must" },
+      { n: "Infix to Postfix Conversion", d: "medium", p: "Stack", f: "high" },
+      { n: "Decode String", d: "medium", p: "Stack", f: "must" },
+      { n: "Maximum Width Ramp", d: "medium", p: "Monotonic Stack", f: "high" },
+      { n: "Remove K Digits (Smallest Number)", d: "hard", p: "Monotonic Stack", f: "high" },
+      { n: "132 Pattern", d: "medium", p: "Monotonic Stack", f: "high" },
+    ]
+  },
+  {
+    id: "sliding", title: "Sliding Window & Two Pointer", icon: "🪟", color: "#22d3ee",
+    problems: [
+      { n: "Longest Substring Without Repeating Characters", d: "medium", p: "Sliding Window", f: "must" },
+      { n: "Max Consecutive Ones III (with K flips)", d: "medium", p: "Sliding Window", f: "must" },
+      { n: "Fruit Into Baskets (At Most 2 Distinct)", d: "medium", p: "Sliding Window", f: "high" },
+      { n: "Minimum Window Substring", d: "hard", p: "Sliding Window", f: "must" },
+      { n: "Number of Substrings with All 3 Characters", d: "medium", p: "Sliding Window", f: "high" },
+      { n: "Count Subarrays where Max = Min = K", d: "hard", p: "Sliding Window", f: "high" },
+      { n: "Longest Repeating Character Replacement", d: "medium", p: "Sliding Window", f: "must" },
+      { n: "Maximum Sum of K Consecutive Elements", d: "easy", p: "Sliding Window", f: "must" },
+      { n: "3-Sum Problem", d: "medium", p: "Two Pointer", f: "must" },
+      { n: "Container With Most Water", d: "medium", p: "Two Pointer", f: "must" },
+      { n: "Subarray Product Less Than K", d: "medium", p: "Sliding Window", f: "high" },
+    ]
+  },
+  {
+    id: "heap", title: "Heaps & Priority Queue", icon: "🏔️", color: "#fb7185",
+    problems: [
+      { n: "Kth Largest Element in Array", d: "medium", p: "Heap", f: "must" },
+      { n: "Kth Smallest Element in Array", d: "medium", p: "Heap", f: "must" },
+      { n: "Top K Frequent Elements", d: "medium", p: "Heap + HashMap", f: "must" },
+      { n: "Find Median in Data Stream", d: "hard", p: "Two Heaps", f: "must" },
+      { n: "K-th Largest in Stream", d: "easy", p: "Min Heap", f: "high" },
+      { n: "Task Scheduler", d: "medium", p: "Greedy + Heap", f: "must" },
+      { n: "Reorganize String", d: "medium", p: "Max Heap", f: "high" },
+      { n: "K Pairs with Smallest Sums", d: "medium", p: "Heap", f: "high" },
+      { n: "Kth Smallest in Sorted Matrix", d: "medium", p: "Heap/Binary Search", f: "high" },
+      { n: "Minimum Cost to Connect Ropes", d: "medium", p: "Min Heap", f: "must" },
+    ]
+  },
+  {
+    id: "greedy", title: "Greedy Algorithms", icon: "💰", color: "#fbbf24",
+    problems: [
+      { n: "Assign Cookies (Greedy)", d: "easy", p: "Greedy", f: "high" },
+      { n: "Jump Game I", d: "medium", p: "Greedy", f: "must" },
+      { n: "Jump Game II (Min Jumps)", d: "medium", p: "Greedy", f: "must" },
+      { n: "N Meetings in One Room", d: "medium", p: "Interval Scheduling", f: "must" },
+      { n: "Minimum Platforms (Train)", d: "medium", p: "Sorting + Greedy", f: "must" },
+      { n: "Job Sequencing Problem", d: "medium", p: "Greedy", f: "must" },
+      { n: "Fractional Knapsack", d: "medium", p: "Greedy", f: "must" },
+      { n: "Minimum Coins for Change", d: "medium", p: "Greedy/DP", f: "must" },
+      { n: "Valid Parenthesis String", d: "medium", p: "Greedy", f: "high" },
+      { n: "Lemonade Change", d: "easy", p: "Greedy", f: "high" },
+    ]
+  },
+  {
+    id: "trees", title: "Binary Trees", icon: "🌳", color: "#4ade80",
+    problems: [
+      { n: "Inorder / Preorder / Postorder Traversal", d: "easy", p: "Tree Traversal", f: "must" },
+      { n: "Level Order Traversal (BFS)", d: "medium", p: "BFS", f: "must" },
+      { n: "Height / Diameter of Binary Tree", d: "easy", p: "DFS", f: "must" },
+      { n: "Check Balanced Binary Tree", d: "easy", p: "DFS", f: "must" },
+      { n: "Maximum Path Sum in Binary Tree", d: "hard", p: "DFS", f: "must" },
+      { n: "Same Tree / Symmetric Tree", d: "easy", p: "DFS", f: "high" },
+      { n: "Zigzag Level Order Traversal", d: "medium", p: "BFS", f: "must" },
+      { n: "Boundary Traversal of Tree", d: "medium", p: "DFS", f: "high" },
+      { n: "Vertical Order Traversal", d: "hard", p: "BFS + HashMap", f: "must" },
+      { n: "Top View / Bottom View of Tree", d: "medium", p: "BFS + HashMap", f: "must" },
+      { n: "Right/Left Side View", d: "medium", p: "BFS/DFS", f: "must" },
+      { n: "Lowest Common Ancestor (LCA)", d: "medium", p: "DFS", f: "must" },
+      { n: "Children Sum Property", d: "medium", p: "DFS", f: "high" },
+      { n: "Count Nodes in Complete Binary Tree", d: "medium", p: "Binary Search + DFS", f: "high" },
+      { n: "Flatten Binary Tree to Linked List", d: "medium", p: "Morris Traversal", f: "must" },
+      { n: "Construct Tree from Inorder + Preorder", d: "medium", p: "Recursion", f: "must" },
+      { n: "Serialize and Deserialize Binary Tree", d: "hard", p: "BFS/DFS", f: "must" },
+      { n: "Maximum Width of Binary Tree", d: "medium", p: "BFS", f: "high" },
+      { n: "All Root-to-Leaf Paths", d: "medium", p: "DFS", f: "high" },
+      { n: "Sum Root to Leaf Numbers", d: "medium", p: "DFS", f: "high" },
+    ]
+  },
+  {
+    id: "bst", title: "Binary Search Trees", icon: "🌲", color: "#86efac",
+    problems: [
+      { n: "Search in BST", d: "easy", p: "BST Basics", f: "must" },
+      { n: "Insert/Delete in BST", d: "medium", p: "BST Basics", f: "must" },
+      { n: "Floor and Ceil in BST", d: "medium", p: "BST", f: "high" },
+      { n: "Inorder Successor / Predecessor", d: "medium", p: "BST", f: "must" },
+      { n: "Kth Smallest / Largest in BST", d: "medium", p: "BST Inorder", f: "must" },
+      { n: "Validate BST", d: "medium", p: "BST", f: "must" },
+      { n: "Lowest Common Ancestor in BST", d: "medium", p: "BST", f: "must" },
+      { n: "BST to Greater Sum Tree", d: "medium", p: "Reverse Inorder", f: "high" },
+      { n: "Two Sum in BST", d: "medium", p: "BST + HashSet", f: "high" },
+      { n: "Recover BST (Two Swapped Nodes)", d: "hard", p: "Morris Traversal", f: "high" },
+    ]
+  },
+  {
+    id: "graphs", title: "Graphs", icon: "🕸️", color: "#818cf8",
+    problems: [
+      { n: "BFS Traversal of Graph", d: "medium", p: "BFS", f: "must" },
+      { n: "DFS Traversal of Graph", d: "medium", p: "DFS", f: "must" },
+      { n: "Detect Cycle in Undirected Graph (BFS/DFS)", d: "medium", p: "Cycle Detection", f: "must" },
+      { n: "Detect Cycle in Directed Graph", d: "medium", p: "DFS + Color", f: "must" },
+      { n: "Topological Sort (DFS + BFS/Kahn's)", d: "medium", p: "Topo Sort", f: "must" },
+      { n: "Number of Provinces (Connected Components)", d: "medium", p: "DSU/DFS", f: "must" },
+      { n: "Flood Fill Algorithm", d: "easy", p: "DFS/BFS", f: "must" },
+      { n: "Rotten Oranges (Multi-source BFS)", d: "medium", p: "BFS", f: "must" },
+      { n: "Number of Islands", d: "medium", p: "DFS/BFS", f: "must" },
+      { n: "Bipartite Graph Check", d: "medium", p: "BFS/DFS Coloring", f: "must" },
+      { n: "Shortest Path in Unweighted Graph", d: "medium", p: "BFS", f: "must" },
+      { n: "Dijkstra's Algorithm (Weighted)", d: "medium", p: "Dijkstra", f: "must" },
+      { n: "Bellman-Ford Algorithm", d: "medium", p: "Bellman-Ford", f: "must" },
+      { n: "Floyd-Warshall (All Pairs Shortest Path)", d: "hard", p: "Floyd-Warshall", f: "high" },
+      { n: "Minimum Spanning Tree (Prim's)", d: "medium", p: "MST", f: "must" },
+      { n: "Minimum Spanning Tree (Kruskal's + DSU)", d: "medium", p: "MST + DSU", f: "must" },
+      { n: "Disjoint Set Union (DSU) – Rank + Path Compression", d: "medium", p: "DSU", f: "must" },
+      { n: "Number of Operations to Make Network Connected", d: "medium", p: "DSU", f: "high" },
+      { n: "Alien Dictionary (Topo Sort)", d: "hard", p: "Topo Sort", f: "must" },
+      { n: "Course Schedule I & II", d: "medium", p: "Topo Sort", f: "must" },
+      { n: "Word Ladder (BFS)", d: "hard", p: "BFS", f: "must" },
+      { n: "Articulation Points in Graph", d: "hard", p: "DFS", f: "high" },
+      { n: "Bridges in Graph (Tarjan's)", d: "hard", p: "DFS", f: "high" },
+      { n: "Strongly Connected Components (Kosaraju's)", d: "hard", p: "SCC", f: "high" },
+    ]
+  },
+  {
+    id: "dp", title: "Dynamic Programming", icon: "💡", color: "#c084fc",
+    problems: [
+      { n: "Climbing Stairs / Fibonacci", d: "easy", p: "1D DP", f: "must" },
+      { n: "Frog Jump (Min Cost)", d: "easy", p: "1D DP", f: "must" },
+      { n: "House Robber I & II", d: "medium", p: "1D DP", f: "must" },
+      { n: "Maximum Product Subarray", d: "medium", p: "1D DP", f: "must" },
+      { n: "Coin Change (Min Coins)", d: "medium", p: "Unbounded Knapsack", f: "must" },
+      { n: "Coin Change II (Count Ways)", d: "medium", p: "Unbounded Knapsack", f: "must" },
+      { n: "0/1 Knapsack Problem", d: "medium", p: "Knapsack", f: "must" },
+      { n: "Subset Sum Problem", d: "medium", p: "Knapsack", f: "must" },
+      { n: "Partition Equal Subset Sum", d: "medium", p: "Knapsack", f: "must" },
+      { n: "Count Subsets with Given Sum", d: "medium", p: "Knapsack", f: "high" },
+      { n: "Minimum Subset Sum Difference", d: "hard", p: "Knapsack", f: "high" },
+      { n: "Rod Cutting Problem", d: "medium", p: "Unbounded Knapsack", f: "high" },
+      { n: "Longest Common Subsequence (LCS)", d: "medium", p: "2D DP", f: "must" },
+      { n: "Longest Common Substring", d: "medium", p: "2D DP", f: "high" },
+      { n: "Longest Palindromic Subsequence", d: "medium", p: "2D DP / LCS", f: "must" },
+      { n: "Minimum Insertions to Make Palindrome", d: "hard", p: "2D DP", f: "high" },
+      { n: "Edit Distance (Levenshtein)", d: "hard", p: "2D DP", f: "must" },
+      { n: "Distinct Subsequences", d: "hard", p: "2D DP", f: "high" },
+      { n: "Wildcard Matching", d: "hard", p: "2D DP", f: "high" },
+      { n: "Longest Increasing Subsequence (LIS)", d: "medium", p: "LIS", f: "must" },
+      { n: "LIS using Binary Search (O(n log n))", d: "medium", p: "LIS", f: "must" },
+      { n: "Largest Divisible Subset", d: "medium", p: "LIS variant", f: "high" },
+      { n: "Minimum Path Sum in Grid", d: "medium", p: "Grid DP", f: "must" },
+      { n: "Unique Paths I & II", d: "medium", p: "Grid DP", f: "must" },
+      { n: "Triangle – Minimum Path Sum", d: "medium", p: "Grid DP", f: "high" },
+      { n: "Matrix Chain Multiplication", d: "hard", p: "Interval DP", f: "must" },
+      { n: "Burst Balloons", d: "hard", p: "Interval DP", f: "high" },
+      { n: "Egg Drop Problem", d: "hard", p: "Interval DP", f: "high" },
+      { n: "Palindrome Partitioning II (Min Cuts)", d: "hard", p: "Interval DP", f: "must" },
+      { n: "Stock with Cooldown / Transaction Fee", d: "medium", p: "Stock DP", f: "must" },
+      { n: "Best Time to Buy Sell – At Most K Transactions", d: "hard", p: "Stock DP", f: "high" },
+      { n: "Word Break Problem", d: "medium", p: "DP + Trie/HashMap", f: "must" },
+    ]
+  },
+  {
+    id: "trie", title: "Tries", icon: "🌐", color: "#67e8f9",
+    problems: [
+      { n: "Implement Trie (Insert/Search/StartsWith)", d: "medium", p: "Trie Basics", f: "must" },
+      { n: "Count Words Equal to and Starting with Prefix", d: "medium", p: "Trie", f: "high" },
+      { n: "Longest Common Prefix using Trie", d: "medium", p: "Trie", f: "high" },
+      { n: "Maximum XOR of Two Numbers", d: "medium", p: "Trie + Bit", f: "must" },
+      { n: "Maximum XOR With an Element from Array", d: "hard", p: "Trie + Offline", f: "high" },
+    ]
+  },
+  {
+    id: "bits", title: "Bit Manipulation", icon: "⚙️", color: "#94a3b8",
+    problems: [
+      { n: "Check if Bit is Set / Toggle Bit", d: "easy", p: "Bit Basics", f: "high" },
+      { n: "Count Set Bits (Brian Kernighan)", d: "easy", p: "Bit Basics", f: "must" },
+      { n: "Power of Two Check", d: "easy", p: "Bit Basics", f: "must" },
+      { n: "Find Two Non-Repeating Numbers", d: "medium", p: "XOR", f: "must" },
+      { n: "XOR Queries on Subarrays", d: "medium", p: "Prefix XOR", f: "high" },
+      { n: "Minimum XOR value pairs", d: "medium", p: "Bit + Sort", f: "high" },
+      { n: "Divide Two Integers without '/' operator", d: "medium", p: "Bit Shifts", f: "high" },
+    ]
+  },
+];
+
+let checkedSet = new Set(JSON.parse(localStorage.getItem('dsa_checked') || '[]'));
+let currentDiff = 'all';
+let currentTopic = 'all';
+
+function saveChecked() {
+  localStorage.setItem('dsa_checked', JSON.stringify([...checkedSet]));
+}
+
+function updateStats() {
+  const total = DATA.reduce((s, sec) => s + sec.problems.length, 0);
+  const done = checkedSet.size;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('leftCount').textContent = total - done;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('overallFill').style.width = pct + '%';
+  document.getElementById('overallLabel').textContent = `${done} / ${total} completed (${pct}%)`;
+
+  // Update easy/med/hard counts
+  let easy=0, med=0, hard=0;
+  DATA.forEach(sec => sec.problems.forEach((p,i) => {
+    const id = sec.id + '_' + i;
+    if(checkedSet.has(id)) {
+      if(p.d==='easy') easy++;
+      else if(p.d==='medium') med++;
+      else hard++;
+    }
+  }));
+  document.getElementById('easyCount').textContent = easy;
+  document.getElementById('medCount').textContent = med;
+  document.getElementById('hardCount').textContent = hard;
+}
+
+function buildTopicFilters() {
+  const div = document.getElementById('topicFilters');
+  div.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;align-self:center;">Topic:</span>';
+  const all = document.createElement('span');
+  all.className = 'topic-chip active'; all.textContent = '🔷 All Topics'; all.dataset.id = 'all';
+  all.onclick = () => setTopic('all', all);
+  div.appendChild(all);
+  DATA.forEach(sec => {
+    const chip = document.createElement('span');
+    chip.className = 'topic-chip';
+    chip.textContent = sec.icon + ' ' + sec.title;
+    chip.dataset.id = sec.id;
+    chip.onclick = () => setTopic(sec.id, chip);
+    div.appendChild(chip);
+  });
+}
+
+function setTopic(id, el) {
+  currentTopic = id;
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterProblems();
+}
+
+function setDiff(d, btn) {
+  currentDiff = d;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterProblems();
+}
+
+function filterProblems() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('.section').forEach(sec => {
+    if(currentTopic !== 'all' && sec.dataset.id !== currentTopic) {
+      sec.classList.add('hidden'); return;
+    }
+    sec.classList.remove('hidden');
+    let secVisible = 0;
+    sec.querySelectorAll('.problem-card').forEach(card => {
+      const name = card.dataset.name;
+      const diff = card.dataset.diff;
+      const freq = card.dataset.freq;
+      const matchDiff = currentDiff === 'all' || diff === currentDiff || (currentDiff === 'must' && freq === 'must');
+      const matchQ = !q || name.includes(q);
+      if(matchDiff && matchQ) { card.classList.remove('hidden'); secVisible++; }
+      else card.classList.add('hidden');
+    });
+    if(secVisible === 0) sec.classList.add('hidden');
+  });
+}
+
+function buildUI() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  DATA.forEach(sec => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'section';
+    secDiv.dataset.id = sec.id;
+
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `
+      <span class="section-icon">${sec.icon}</span>
+      <span class="section-title">${sec.title}</span>
+      <span class="section-count">${sec.problems.length} problems</span>
+      <span class="section-progress" id="prog_${sec.id}"></span>
+      <span class="toggle-arrow">▼</span>
+    `;
+    header.onclick = () => secDiv.classList.toggle('collapsed');
+    secDiv.appendChild(header);
+
+    const bar = document.createElement('div');
+    bar.className = 'pattern-bar';
+    bar.style.background = sec.color;
+    secDiv.appendChild(bar);
+
+    const grid = document.createElement('div');
+    grid.className = 'problems-grid';
+
+    sec.problems.forEach((p, i) => {
+      const id = sec.id + '_' + i;
+      const card = document.createElement('div');
+      card.className = `problem-card ${p.d}${checkedSet.has(id) ? ' done' : ''}`;
+      card.dataset.name = p.n.toLowerCase();
+      card.dataset.diff = p.d;
+      card.dataset.freq = p.f;
+      card.innerHTML = `
+        <div class="prob-top">
+          <span class="prob-num">#${String(i+1).padStart(2,'0')}</span>
+          <span class="prob-name">${p.n}</span>
+          <div class="check-btn ${checkedSet.has(id) ? 'checked' : ''}" data-id="${id}">✓</div>
+        </div>
+        <div class="prob-meta">
+          <span class="diff-tag ${p.d}">${p.d.charAt(0).toUpperCase()+p.d.slice(1)}</span>
+          <span class="pattern-tag">${p.p}</span>
+          ${p.f === 'must' ? '<span class="freq-tag must">🔥 Must-Do</span>' : '<span class="freq-tag high">⭐ High Freq</span>'}
+        </div>
+      `;
+      card.querySelector('.check-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cid = e.currentTarget.dataset.id;
+        const cardEl = e.currentTarget.closest('.problem-card');
+        if(checkedSet.has(cid)) {
+          checkedSet.delete(cid);
+          e.currentTarget.classList.remove('checked');
+          cardEl.classList.remove('done');
+        } else {
+          checkedSet.add(cid);
+          e.currentTarget.classList.add('checked');
+          cardEl.classList.add('done');
+        }
+        saveChecked();
+        updateStats();
+        updateSecProgress(sec.id);
+      });
+      grid.appendChild(card);
+    });
+    secDiv.appendChild(grid);
+    main.appendChild(secDiv);
+    updateSecProgress(sec.id);
+  });
+}
+
+function updateSecProgress(secId) {
+  const sec = DATA.find(s => s.id === secId);
+  if(!sec) return;
+  const done = sec.problems.filter((_, i) => checkedSet.has(secId + '_' + i)).length;
+  const el = document.getElementById('prog_' + secId);
+  if(el) el.textContent = `${done}/${sec.problems.length}`;
+}
+
+buildTopicFilters();
+buildUI();
+updateStats();
+</script>
+</body>
+</html>
